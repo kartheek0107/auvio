@@ -15,25 +15,20 @@ include "mlir/Interfaces/SideEffectInterfaces.td"
 
 def Audio_GainOp : Audio_Op<"gain", [Pure,
                                              SameOperandsAndResultType]> {
-    let summary = "Illustrates how to define an operation.";
+    let summary = "Applies a gain to an audio block.";
     let description = [{
-        The `audio.gain` operation illustrates how to define a new
-        operation in a dialect. It uses an operation trait to declare that it
-        has no side effects.
 
-        This operation takes an integer argument and returns an integer.
+        This operation takes an input value and multiplies by a gain factor.
 
         Example:        
 
         ```mlir
-        %0 = arith.constant 2 : i32
-        // Apply the gain operation to %0
-        %1 = audio.gain %0 : i32
+        %0 = audio.gain %0 : i32
         ```
     }];
 
-    let arguments = (ins I32:$input);
-    let results = (outs I32:$res);
+    let arguments = (ins VectorOfNonZeroRankOf<[F32]>:$input, F32Attr:$gain);
+    let results = (outs VectorOfNonZeroRankOf<[F32]>:$output);
 
     let assemblyFormat = [{
         $input attr-dict `:` type($input)

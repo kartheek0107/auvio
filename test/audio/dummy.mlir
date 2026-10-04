@@ -2,10 +2,8 @@
 
 module {
     // CHECK-LABEL: func @bar()
-    func.func @bar() {
-        %0 = arith.constant 1 : i32
-        // CHECK: %{{.*}} = audio.gain %{{.*}} : i32
-        %res = audio.gain %0 : i32
+    func.func @gain(%input: vector<128x2xf32>) {
+        %output = audio.gain %input {gain = 0.5 : f32} : vector<128x2xf32>
         return
     }
 

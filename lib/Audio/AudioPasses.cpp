@@ -1,45 +1,44 @@
-//===- AudioPasses.cpp - Audio passes -----------------*- C++ -*-===//
-//
-// This file is licensed under the Apache License v2.0 with LLVM Exceptions.
-// See https://llvm.org/LICENSE.txt for license information.
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
-//
-//===----------------------------------------------------------------------===//
-#include "mlir/Dialect/Func/IR/FuncOps.h"
+#include "Audio/AudioPasses.h"
+#include "mlir/Dialect/Arith/IR/Arith.h"
+#include "mlir/IR/BuiltinAttributes.h"
 #include "mlir/IR/PatternMatch.h"
 #include "mlir/Rewrite/FrozenRewritePatternSet.h"
 #include "mlir/Transforms/GreedyPatternRewriteDriver.h"
 
-#include "Audio/AudioPasses.h"
-
 namespace mlir::audio {
-#define GEN_PASS_DEF_AUDIOSWITCHBARFOO
+#define GEN_PASS_DEF_AUDIOLOWERGAIN
 #include "Audio/AudioPasses.h.inc"
 
 namespace {
-class AudioSwitchBarFooRewriter : public OpRewritePattern<func::FuncOp> {
+
+class LowerGainOp : public OpRewritePattern<GainOp> {
 public:
-  using OpRewritePattern<func::FuncOp>::OpRewritePattern;
-  LogicalResult matchAndRewrite(func::FuncOp op,
+  using OpRewritePattern<GainOp>::OpRewritePattern;
+
+  LogicalResult matchAndRewrite(GainOp op,
                                 PatternRewriter &rewriter) const final {
-    if (op.getSymName() == "bar") {
-      rewriter.modifyOpInPlace(op, [&op]() { op.setSymName("foo"); });
-      return success();
-    }
-    return failure();
+    auto inputType = llvm::cast<VectorType>(op.getInput().getType());
+
+    auto gainBlock = DenseElementsAttr::get(inputType, op.getGainAttr());
+    auto gainValue =
+        rewriter.create<arith::ConstantOp>(op.getLoc(), gainBlock);
+
+    rewriter.replaceOpWithNewOp<arith::MulFOp>(
+        op, op.getInput(), gainValue);
+    return success();
   }
 };
 
-class AudioSwitchBarFoo
-    : public impl::AudioSwitchBarFooBase<AudioSwitchBarFoo> {
+class AudioLowerGain : public impl::AudioLowerGainBase<AudioLowerGain> {
 public:
-  using impl::AudioSwitchBarFooBase<
-      AudioSwitchBarFoo>::AudioSwitchBarFooBase;
+  using impl::AudioLowerGainBase<AudioLowerGain>::AudioLowerGainBase;
+
   void runOnOperation() final {
     RewritePatternSet patterns(&getContext());
-    patterns.add<AudioSwitchBarFooRewriter>(&getContext());
-    FrozenRewritePatternSet patternSet(std::move(patterns));
-    if (failed(applyPatternsGreedily(getOperation(), patternSet)))
+    patterns.add<LowerGainOp>(&getContext());
+
+    if (failed(applyPatternsGreedily(getOperation(),
+                                     std::move(patterns))))
       signalPassFailure();
   }
 };

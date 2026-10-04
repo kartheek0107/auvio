@@ -11,20 +11,8 @@
 
 include "mlir/Pass/PassBase.td"
 
-def AudioSwitchBarFoo: Pass<"audio-switch-bar-foo", "::mlir::ModuleOp"> {
-  let summary = "Switches the name of a FuncOp named `bar` to `foo` and folds.";
-  let description = [{
-    Switches the name of a FuncOp named `bar` to `foo` and folds.
-    ```
-    func.func @bar() {
-      return
-    }
-    // Gets transformed to:
-    func.func @foo() {
-      return
-    }
-    ```
-  }];
+def AudioLowerGain : Pass<"audio-lower-gain", "::mlir::ModuleOp"> {
+  let summary = "Lowers audio.gain to vector multiplication.";
 }
 
-#endif // AUDIO_PASS
+#endif // ALONE_PASS
