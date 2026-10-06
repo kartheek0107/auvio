@@ -13,6 +13,7 @@ include "mlir/Pass/PassBase.td"
 
 def AudioLowerGain : Pass<"audio-lower-gain", "::mlir::ModuleOp"> {
   let summary = "Lowers audio.gain to vector multiplication.";
+  let dependentDialects = ["::mlir::arith::ArithDialect"];
 }
 
 #endif // ALONE_PASS
