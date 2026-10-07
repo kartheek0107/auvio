@@ -21,8 +21,8 @@ int main(int argc, char **argv) {
   mlirDialectHandleRegisterDialect(mlirGetDialectHandle__audio__(), ctx);
 
   MlirModule module = mlirModuleCreateParse(
-      ctx, mlirStringRefCreateFromCString("%0 = arith.constant 2 : i32\n"
-                                          "%1 = audio.foo %0 : i32\n"));
+      ctx, mlirStringRefCreateFromCString("%0 = arith.constant dense<2.0> : vector<128x2xf32>\n"
+                                          "%1 = audio.gain %0 {gain = 0.5 : f32} : vector<128x2xf32>\n"));
   if (mlirModuleIsNull(module)) {
     printf("ERROR: Could not parse.\n");
     mlirContextDestroy(ctx);
@@ -30,8 +30,8 @@ int main(int argc, char **argv) {
   }
   MlirOperation op = mlirModuleGetOperation(module);
 
-  // CHECK: %[[C:.*]] = arith.constant 2 : i32
-  // CHECK: audio.foo %[[C]] : i32
+  // CHECK: %[[C:.*]] = arith.constant dense<2.000000e+00> : vector<128x2xf32>
+  // CHECK: audio.gain %[[C]] {gain = 5.000000e-01 : f32} : vector<128x2xf32>
   mlirOperationDump(op);
 
   mlirModuleDestroy(module);

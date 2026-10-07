@@ -1,9 +1,9 @@
 // UNSUPPORTED: system-windows
-// RUN: mlir-opt %s --load-dialect-plugin=%audio_libs/AudioPlugin%shlibext --pass-pipeline="builtin.module(audio-switch-bar-foo)" | FileCheck %s
+// RUN: mlir-opt %s --load-dialect-plugin=%audio_libs/AudioPlugin%shlibext --pass-pipeline="builtin.module(audio-lower-gain)" | FileCheck %s
 
 module {
-  // CHECK-LABEL: func @foo()
-  func.func @bar() {
+  // CHECK-LABEL: func.func @gain()
+  func.func @gain() {
     return
   }
 
