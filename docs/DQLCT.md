@@ -44,3 +44,15 @@ Thread count:       choose and record
 Build type/flags:   record from the actual build
 
 ```
+
+# DQLCT features sent to the model 
+
+```
+Input:   one DQLCT spectrum per frame
+Output:  one decibel magnitude per frame and bin
+Layout:  flat array, indexed as frame * n_bins + bin
+Type:    double / f64
+Formula: 20 * log10(quaternion_magnitude / ref + eps)
+Defaults: ref = 1.0, eps = 1e-12
+
+```

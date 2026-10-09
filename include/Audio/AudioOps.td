@@ -35,4 +35,28 @@ def Audio_GainOp : Audio_Op<"gain", [Pure,
     }];
 }
 
+def Audio_QuaternionMagnitudeDbOp : Audio_Op<"quaternion_magnitude_db" , [Pure, SameOperandsAndResultType]>{
+
+    let summary = "Compute Quaternion magnitude in Db";
+    let description = [{
+        computes 20.0 * log10(norms[b] / ref + eps) elementwise.
+        The initial operation uses ref = 1.0 and eps = 1e-12,
+        matching the C++ reference defaults.
+    }];
+
+    let arguments = (ins
+        VectorOfNonZeroRankOf<[F64]>:$w,
+        VectorOfNonZeroRankOf<[F64]>:$x,
+        VectorOfNonZeroRankOf<[F64]>:$y,
+        VectorOfNonZeroRankOf<[F64]>:$z
+    );
+
+    let results = (outs VectorOfNonZeroRankOf<[F64]>:$output);
+
+    let assemblyFormat = [{
+        $w `,` $x `,` $y `,` $z attr-dict `:` type($w)
+    }];
+
+}
+
 #endif // AUDIO_OPS
