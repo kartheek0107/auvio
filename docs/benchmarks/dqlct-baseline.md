@@ -51,3 +51,12 @@ If memory scales roughly linearly with duration, a 10,000-second input will caus
 - Measure peak memory at several shorter durations.
 - Attribute memory to framing, spectra, reconstruction, and other data.
 - Build a forward-DQLCT → feature → PyTorch baseline separately.
+
+
+## Memory Growth 
+
+| Input duration | Peak resident memory | Wall time |
+|---:|---:|---:|
+| 100 seconds | 550,064 KiB ≈ **0.52 GiB** | 0.76 s |
+| 1,000 seconds | 5,455,040 KiB ≈ **5.20 GiB** | 7.45 s |
+| 10,000 seconds | **Observed OOM** | Not completed |
