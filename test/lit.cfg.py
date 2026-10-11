@@ -57,6 +57,7 @@ tools = [
     "audio-capi-test",
     "audio-opt",
     "audio-translate",
+    "mlir-runner",
 ]
 
 llvm_config.add_tool_substitutions(tools, tool_dirs)

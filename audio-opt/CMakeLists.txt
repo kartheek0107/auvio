@@ -1,5 +1,6 @@
 set(LIBS
     MLIRArithDialect
+    MLIRVectorDialect
     MLIROptLib
     MLIRRegisterAllDialects
     MLIRRegisterAllPasses
