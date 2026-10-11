@@ -16,4 +16,9 @@ def AudioLowerGain : Pass<"audio-lower-gain", "::mlir::ModuleOp"> {
   let dependentDialects = ["::mlir::arith::ArithDialect"];
 }
 
+def AudioLowerMagnitudeDb : Pass<"audio-lower-magnitude-db","::mlir::ModuleOp"> {
+  let summary = "Lowers quaternion magnitude in db to arith";
+  let dependentDialects = ["::mlir::arith::ArithDialect","::mlir::math::MathDialect"];
+}
+
 #endif // ALONE_PASS

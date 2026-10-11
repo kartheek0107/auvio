@@ -15,4 +15,6 @@ add_mlir_dialect_library(MLIRAudio
         MLIRIR
         MLIRInferTypeOpInterface
         MLIRFuncDialect
+        MLIRArithDialect
+        MLIRMathDialect
         )
